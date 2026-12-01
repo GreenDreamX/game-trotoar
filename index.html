@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jalur yang Dirampas — Komik Interaktif</title>
+  <style>
+    /* =========================================
+       1. DESIGN TOKENS — COMIC / 2D CARTOON STYLE
+       ========================================= */
+    :root {
+      --ink: #1e1b18;
+      --paper-bg: #fff8e7;
+      --paper-dot: #f2dfb6;
+      --card-bg: #ffffff;
+      --panel-cream: #fffdf5;
+      --comic-yellow: #ffd23f;
+      --comic-orange: #ff7b29;
+      --comic-red: #ff4d4d;
+      --comic-green: #2ecc71;
+      --comic-blue: #38bdf8;
+      --comic-purple: #a855f7;
+      --comic-teal: #14b8a6;
+      --text-main: #1e1b18;
+      --text-sub: #4b453e;
+      --border-w: 3px;
+      --shadow-hard: 5px 5px 0 #1e1b18;
+      --shadow-sm: 3px 3px 0 #1e1b18;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font-comic: 'Trebuchet MS', 'Comic Sans MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-body: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--paper-bg);
+      /* Comic halftone dot pattern */
+      background-image:
+        radial-gradient(var(--paper-dot) 2px, transparent 2px),
+        radial-gradient(var(--paper-dot) 2px, var(--paper-bg) 2px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 880px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 24px;
+      }
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.97) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* =========================================
+       2. COMIC CARDS & BUTTONS
+       ========================================= */
+    .comic-card {
+      background: var(--card-bg);
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-hard);
+      overflow: hidden;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 14px;
+      border: var(--border-w) solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      font-family: var(--font-comic);
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s;
+      user-select: none;
+      color: var(--ink);
+    }
+
+    .btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .btn-primary {
+      background: var(--comic-yellow);
+    }
+
+    .btn-primary:hover {
+      background: #ffe066;
+    }
+
+    .btn-secondary {
+      background: #e0f2fe;
+    }
+
+    .btn-secondary:hover {
+      background: #bae6fd;
+    }
+
+    .btn-icon {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 2.5px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      background: #fff8e7;
+      color: var(--ink);
+      font-family: var(--font-comic);
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-icon:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    /* =========================================
+       3. TITLE SCREEN
+       ========================================= */
+    .hero-art {
+      width: 100%;
+      aspect-ratio: 16 / 8;
+      background: #fde68a;
+      border-bottom: var(--border-w) solid var(--ink);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .title-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--panel-cream);
+    }
+
+    .comic-ribbon {
+      display: inline-flex;
+      align-self: flex-start;
+      align-items: center;
+      gap: 8px;
+      background: var(--comic-orange);
+      color: #ffffff;
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-family: var(--font-comic);
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .game-title {
+      font-family: var(--font-comic);
+      font-size: clamp(1.9rem, 5vw, 2.8rem);
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--ink);
+      text-shadow: 3px 3px 0 var(--comic-yellow);
+    }
+
+    .synopsis {
+      color: var(--text-sub);
+      font-size: 0.98rem;
+      line-height: 1.65;
+    }
+
+    .title-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .gallery-section {
+      background: #ffffff;
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 16px;
+      margin-top: 6px;
+    }
+
+    .gallery-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-family: var(--font-comic);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .ending-badge-card {
+      background: #f3f4f6;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ending-badge-card.unlocked {
+      background: #fef3c7;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .badge-status {
+      font-family: var(--font-comic);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #6b7280;
+    }
+
+    .ending-badge-card.unlocked .badge-status {
+      color: #d97706;
+    }
+
+    .badge-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* =========================================
+       4. HUD (TOP COMIC STATUS BAR)
+       ========================================= */
+    .hud-card {
+      background: #ffffff;
+      border: var(--border-w) solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-hard);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hud-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .act-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-comic);
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--ink);
+      background: var(--comic-yellow);
+      border: 2.5px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .distance-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .distance-value {
+      color: var(--ink);
+      background: #e0f2fe;
+      border: 2px solid var(--ink);
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-weight: 900;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-item {
+      position: relative;
+      background: var(--panel-cream);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 10px;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .stat-bar-track {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      transition: width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .fill-safety { background: var(--comic-green); }
+    .fill-courage { background: var(--comic-orange); }
+    .fill-empathy { background: var(--comic-purple); }
+    .fill-stamina { background: var(--comic-blue); }
+
+    /* Comic Floating Pop-up Stat Delta */
+    .stat-delta {
+      position: absolute;
+      right: 4px;
+      top: -12px;
+      font-family: var(--font-comic);
+      font-size: 0.8rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      pointer-events: none;
+      animation: comicPopFloat 1.5s ease-out forwards;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    .stat-delta.pos {
+      color: var(--ink);
+      background: #86efac;
+    }
+
+    .stat-delta.neg {
+      color: #ffffff;
+      background: var(--comic-red);
+    }
+
+    @keyframes comicPopFloat {
+      0% { opacity: 0; transform: translateY(10px) scale(0.7) rotate(-4deg); }
+      20% { opacity: 1; transform: translateY(-4px) scale(1.12) rotate(3deg); }
+      80% { opacity: 1; transform: translateY(-18px) scale(1) rotate(-1deg); }
+      100% { opacity: 0; transform: translateY(-28px) scale(0.9); }
+    }
+
+    /* =========================================
+       5. SCENE STAGE & COMIC DIALOGUE BUBBLE
+       ========================================= */
+    .stage-visual {
+      width: 100%;
+      aspect-ratio: 16 / 7.8;
+      background: #fef3c7;
+      position: relative;
+      overflow: hidden;
+      border-bottom: var(--border-w) solid var(--ink);
+    }
+
+    .stage-visual svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-flags {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .flag-chip {
+      font-family: var(--font-comic);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--comic-yellow);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    /* Dialogue Area with Mini Cartoon Portrait */
+    .dialogue-wrapper {
+      padding: 18px 20px;
+      background: var(--panel-cream);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      cursor: pointer;
+    }
+
+    .portrait-frame {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      border-radius: 16px;
+      border: 3px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      background: #e0f2fe;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 480px) {
+      .portrait-frame {
+        width: 56px;
+        height: 56px;
+      }
+    }
+
+    .portrait-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .speech-bubble {
+      flex: 1;
+      background: #ffffff;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 14px 16px;
+      position: relative;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Comic Bubble Tail pointing to portrait */
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -13px;
+      top: 20px;
+      width: 0;
+      height: 0;
+      border-top: 9px solid transparent;
+      border-bottom: 9px solid transparent;
+      border-right: 13px solid var(--ink);
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: -8px;
+      top: 22px;
+      width: 0;
+      height: 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      border-right: 10px solid #ffffff;
+    }
+
+    .speaker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .speaker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-comic);
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 3px 11px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      color: var(--ink);
+      background: #e5e7eb;
+    }
+
+    .speaker-badge.narator { background: #fef08a; }
+    .speaker-badge.budi { background: #bae6fd; }
+    .speaker-badge.butini { background: #bbf7d0; }
+    .speaker-badge.hendra { background: #fecaca; }
+    .speaker-badge.tunanetra { background: #e9d5ff; }
+
+    .skip-hint {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #6b7280;
+    }
+
+    .dialogue-text {
+      font-size: 1rem;
+      color: var(--ink);
+      line-height: 1.65;
+      white-space: pre-line;
+      font-weight: 500;
+    }
+
+    /* Comic Choice Buttons */
+    .choices-container {
+      padding: 0 20px 20px 20px;
+      background: var(--panel-cream);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 13px 16px;
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s;
+    }
+
+    .choice-btn:hover {
+      background: #fef9c3;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .choice-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .choice-btn.special {
+      background: #fffbeb;
+      border-color: var(--ink);
+      box-shadow: 4px 4px 0 #d97706;
+    }
+
+    .choice-btn.special:hover {
+      background: #fef08a;
+    }
+
+    .choice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .choice-title {
+      font-family: var(--font-comic);
+      font-weight: 900;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    .choice-tag {
+      font-family: var(--font-comic);
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--comic-orange);
+      color: #ffffff;
+      border: 2px solid var(--ink);
+    }
+
+    .choice-desc {
+      font-size: 0.86rem;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    /* =========================================
+       6. ENDING SCREEN
+       ========================================= */
+    .ending-body {
+      padding: 22px;
+      background: var(--panel-cream);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ending-tag {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-family: var(--font-comic);
+      font-size: 0.8rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      background: var(--comic-yellow);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .ending-tag.gameover {
+      background: var(--comic-red);
+      color: #ffffff;
+    }
+
+    .ending-title {
+      font-family: var(--font-comic);
+      font-size: clamp(1.6rem, 4.5vw, 2.2rem);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .ending-story {
+      color: var(--text-sub);
+      font-size: 0.98rem;
+      line-height: 1.7;
+      white-space: pre-line;
+    }
+
+    .reflection-box {
+      background: #e0f2fe;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 14px 16px;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    .reflection-box strong {
+      font-family: var(--font-comic);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      color: #0369a1;
+    }
+
+    .ending-stats-summary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .ending-stats-summary {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .summary-pill {
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .summary-pill span {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .summary-pill strong {
+      font-family: var(--font-comic);
+      font-size: 1.18rem;
+      color: var(--ink);
+    }
+
+    .ending-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    /* =========================================
+       7. CARTOON SVG CSS ANIMATIONS
+       ========================================= */
+    @keyframes cloudDrift {
+      0% { transform: translateX(0); }
+      50% { transform: translateX(22px); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes idleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes steamRise {
+      0% { transform: translateY(0) scale(0.95); opacity: 0.85; }
+      100% { transform: translateY(-18px) scale(1.15); opacity: 0; }
+    }
+
+    @keyframes hornShake {
+      0%, 100% { transform: rotate(-3deg) scale(1); }
+      25% { transform: rotate(4deg) scale(1.08); }
+      50% { transform: rotate(-4deg) scale(1.04); }
+      75% { transform: rotate(3deg) scale(1.08); }
+    }
+
+    @keyframes rainFall {
+      0% { transform: translate(0, -10px); opacity: 0.8; }
+      100% { transform: translate(-18px, 40px); opacity: 0; }
+    }
+
+    @keyframes lightningFlash {
+      0%, 92%, 100% { opacity: 0; }
+      94%, 98% { opacity: 0.85; }
+    }
+
+    .anim-cloud { animation: cloudDrift 7s ease-in-out infinite; }
+    .anim-cloud-slow { animation: cloudDrift 10s ease-in-out infinite reverse; }
+    .anim-bounce { animation: idleBounce 2.2s ease-in-out infinite; }
+    .anim-steam { animation: steamRise 2s ease-out infinite; }
+    .anim-horn { transform-origin: center; animation: hornShake 0.35s linear infinite; }
+    .anim-rain { animation: rainFall 0.9s linear infinite; }
+    .anim-lightning { animation: lightningFlash 5s infinite; }
+
+    .shake-screen {
+      animation: shakeAnim 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes shakeAnim {
+      10%, 90% { transform: translate3d(-3px, 0, 0); }
+      20%, 80% { transform: translate3d(4px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+      40%, 60% { transform: translate3d(6px, 0, 0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =========================================
+         1. TITLE SCREEN
+         ========================================= -->
+    <section id="screen-title" class="screen active">
+      <div class="comic-card">
+        <div class="hero-art" id="title-svg-container"></div>
+        <div class="title-body">
+          <div class="comic-ribbon">📖 Komik Interaktif • Jalan Merdeka 2.0 KM</div>
+          <h1 class="game-title">Jalur yang Dirampas!</h1>
+          <p class="synopsis">
+            Bel pulang sekolah baru saja berbunyi! Budi, siswa SMA kelas 11, berjalan kaki pulang menyusuri trotoar Jalan Merdeka. Namun trotoar itu kini penuh gerobak dagangan, pemotor yang menerobos macet, hingga motor parkir di atas <em>guiding block</em>. Pilih aksimu di setiap panel dan tentukan bagaimana kisah Budi berakhir!
+          </p>
+          <div class="title-actions">
+            <button class="btn btn-primary" id="btn-start">▶ Mulai Petualangan!</button>
+            <button class="btn btn-secondary" id="btn-sound-title">🔊 Suara: Aktif</button>
+          </div>
+
+          <div class="gallery-section">
+            <div class="gallery-header">
+              <span>🏆 Galeri Koleksi Ending</span>
+              <span id="gallery-progress">0/4 Terbuka</span>
+            </div>
+            <div class="gallery-grid" id="ending-gallery"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         2. GAMEPLAY SCREEN
+         ========================================= -->
+    <section id="screen-game" class="screen">
+      <!-- Top Comic HUD -->
+      <header class="hud-card">
+        <div class="hud-top-row">
+          <div class="act-pill" id="hud-act">PROLOG • GERBANG SMA</div>
+          <div class="distance-box">
+            <span>🏠 Jarak: <strong class="distance-value" id="hud-distance">2.0 km</strong></span>
+            <button class="btn-icon" id="btn-sound-hud" title="Toggle Suara">🔊 Suara</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-item" id="stat-box-safety">
+            <div class="stat-header">
+              <span>🛡️ Keselamatan</span>
+              <span id="val-safety">75</span>
+            </div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill fill-safety" id="bar-safety" style="width: 75%"></div>
+            </div>
+          </div>
+
+          <div class="stat-item" id="stat-box-courage">
+            <div class="stat-header">
+              <span>⚡ Keberanian</span>
+              <span id="val-courage">40</span>
+            </div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill fill-courage" id="bar-courage" style="width: 40%"></div>
+            </div>
+          </div>
+
+          <div class="stat-item" id="stat-box-empathy">
+            <div class="stat-header">
+              <span>💛 Empati</span>
+              <span id="val-empathy">50</span>
+            </div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill fill-empathy" id="bar-empathy" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div class="stat-item" id="stat-box-stamina">
+            <div class="stat-header">
+              <span>⏱️ Waktu/Stamina</span>
+              <span id="val-stamina">80</span>
+            </div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill fill-stamina" id="bar-stamina" style="width: 80%"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Comic Panel Stage & Dialogue -->
+      <main class="comic-card" id="stage-card">
+        <div class="stage-visual">
+          <div class="stage-flags" id="stage-flags"></div>
+          <div id="scene-svg-container" style="width:100%; height:100%;"></div>
+        </div>
+
+        <div class="dialogue-wrapper" id="dialogue-box" title="Klik untuk menampilkan teks penuh">
+          <div class="portrait-frame" id="portrait-container"></div>
+          <div class="speech-bubble">
+            <div class="speaker-row">
+              <span class="speaker-badge narator" id="speaker-badge">Narator</span>
+              <span class="skip-hint" id="skip-hint">Klik untuk percepat ⏩</span>
+            </div>
+            <div class="dialogue-text" id="dialogue-text"></div>
+          </div>
+        </div>
+
+        <div class="choices-container" id="choices-container"></div>
+      </main>
+    </section>
+
+    <!-- =========================================
+         3. ENDING SCREEN
+         ========================================= -->
+    <section id="screen-ending" class="screen">
+      <div class="comic-card">
+        <div class="stage-visual" id="ending-svg-container"></div>
+        <div class="ending-body">
+          <span class="ending-tag" id="ending-tag">ENDING TERBUKA</span>
+          <h2 class="ending-title" id="ending-title">Judul Ending</h2>
+          <p class="ending-story" id="ending-story"></p>
+
+          <div class="reflection-box">
+            <strong>💡 Catatan Refleksi</strong>
+            <span id="ending-reflection"></span>
+          </div>
+
+          <div class="ending-stats-summary" id="ending-stats-summary"></div>
+
+          <div class="gallery-header" style="margin-bottom:0;">
+            <span>🏆 Progres Koleksi Ending</span>
+            <span id="ending-progress-text">1/4 Ending Terbuka</span>
+          </div>
+
+          <div class="ending-actions">
+            <button class="btn btn-primary" id="btn-replay">🔄 Main Lagi</button>
+            <button class="btn btn-secondary" id="btn-back-title">🏠 Layar Utama</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. CARTOON WEB AUDIO API SOUND ENGINE (ZERO EXTERNAL FILES)
+       ===================================================================== */
+    const SoundEngine = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      toggle() {
+        this.enabled = !this.enabled;
+        this.updateButtons();
+        if (this.enabled) {
+          this.init();
+          this.playPop();
+        }
+      },
+
+      updateButtons() {
+        const titleBtn = document.getElementById('btn-sound-title');
+        const hudBtn = document.getElementById('btn-sound-hud');
+        if (titleBtn) titleBtn.textContent = this.enabled ? '🔊 Suara: Aktif' : '🔇 Suara: Nonaktif';
+        if (hudBtn) hudBtn.textContent = this.enabled ? '🔊 Suara' : '🔇 Bisu';
+      },
+
+      // Cartoon button "pop"
+      playPop() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(720, now + 0.055);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      },
+
+      // Camera shutter "cekrek!"
+      playCamera() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(1200, now);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.04);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      },
+
+      // Positive / negative cartoon jingle
+      playStat(isPositive) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        if (isPositive) {
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.07);
+        } else {
+          osc.frequency.setValueAtTime(311.13, now);
+          osc.frequency.setValueAtTime(233.08, now + 0.08);
+        }
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      },
+
+      // Cartoon motorbike horn "TIN! TIN!"
+      playHorn() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const beep = (startOffset, duration) => {
+          const now = this.ctx.currentTime + startOffset;
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc1.type = 'sawtooth';
+          osc2.type = 'square';
+          osc1.frequency.setValueAtTime(440, now);
+          osc2.frequency.setValueAtTime(554, now);
+          gain.gain.setValueAtTime(0.075, now);
+          gain.gain.setValueAtTime(0.075, now + duration - 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + duration);
+          osc2.stop(now + duration);
+        };
+        beep(0.05, 0.17);
+        beep(0.30, 0.24);
+      },
+
+      playEnding(isGood) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const notes = isGood ? [523.25, 659.25, 783.99, 1046.5] : [392, 349.23, 311.13, 261.63];
+        notes.forEach((freq, idx) => {
+          const now = this.ctx.currentTime + idx * 0.13;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.34);
+        });
+      }
+    };
+
+    /* =====================================================================
+       2. MINI CARTOON PORTRAITS (EXPRESSIVE FACE PER SPEAKER & MOOD)
+       ===================================================================== */
+    const PortraitArt = {
+      get(speakerClass, mood = 'normal') {
+        const ink = '#1e1b18';
+        if (speakerClass === 'butini') {
+          const mouth = mood === 'khawatir'
+            ? `<path d="M28 50 Q36 45 44 50" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`
+            : `<path d="M27 47 Q36 55 45 47" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+          return `
+            <svg viewBox="0 0 72 72">
+              <rect width="72" height="72" fill="#bbf7d0"/>
+              <!-- Hijab/Kerudung cerah -->
+              <path d="M12 72 C12 42, 60 42, 60 72 Z" fill="#10b981" stroke="${ink}" stroke-width="3"/>
+              <circle cx="36" cy="36" r="22" fill="#059669" stroke="${ink}" stroke-width="3"/>
+              <circle cx="36" cy="38" r="16" fill="#fed7aa" stroke="${ink}" stroke-width="2.5"/>
+              <circle cx="30" cy="35" r="2.5" fill="${ink}"/>
+              <circle cx="42" cy="35" r="2.5" fill="${ink}"/>
+              ${mouth}
+            </svg>`;
+        }
+
+        if (speakerClass === 'hendra') {
+          return `
+            <svg viewBox="0 0 72 72">
+              <rect width="72" height="72" fill="#fecaca"/>
+              <!-- Black Jacket -->
+              <path d="M10 72 L18 52 L54 52 L62 72 Z" fill="#1f2937" stroke="${ink}" stroke-width="3"/>
+              <!-- Face -->
+              <circle cx="36" cy="38" r="17" fill="#fdba74" stroke="${ink}" stroke-width="3"/>
+              <!-- Half-face Helmet -->
+              <path d="M17 34 C17 12, 55 12, 55 34 Z" fill="#ef4444" stroke="${ink}" stroke-width="3"/>
+              <rect x="20" y="25" width="32" height="7" rx="3" fill="#93c5fd" stroke="${ink}" stroke-width="2"/>
+              <!-- Angry Eyebrows & Eyes -->
+              <line x1="25" y1="35" x2="33" y2="38" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
+              <line x1="47" y1="35" x2="39" y2="38" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="30" cy="40" r="2.2" fill="${ink}"/>
+              <circle cx="42" cy="40" r="2.2" fill="${ink}"/>
+              <!-- Shouting Mouth -->
+              <ellipse cx="36" cy="48" rx="6" ry="4" fill="#991b1b" stroke="${ink}" stroke-width="2"/>
+            </svg>`;
+        }
+
+        if (speakerClass === 'tunanetra') {
+          return `
+            <svg viewBox="0 0 72 72">
+              <rect width="72" height="72" fill="#e9d5ff"/>
+              <path d="M12 72 L18 52 L54 52 L60 72 Z" fill="#7c3aed" stroke="${ink}" stroke-width="3"/>
+              <circle cx="36" cy="36" r="17" fill="#fed7aa" stroke="${ink}" stroke-width="3"/>
+              <path d="M19 32 C19 16, 53 16, 53 32 C47 25, 25 25, 19 32 Z" fill="#374151" stroke="${ink}" stroke-width="2.5"/>
+              <!-- Dark Sunglasses -->
+              <rect x="22" y="32" width="12" height="8" rx="2" fill="#111827" stroke="${ink}" stroke-width="2"/>
+              <rect x="38" y="32" width="12" height="8" rx="2" fill="#111827" stroke="${ink}" stroke-width="2"/>
+              <line x1="34" y1="35" x2="38" y2="35" stroke="${ink}" stroke-width="2.5"/>
+              <path d="M30 47 Q36 44 42 47" fill="none" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>`;
+        }
+
+        if (speakerClass === 'narator') {
+          return `
+            <svg viewBox="0 0 72 72">
+              <rect width="72" height="72" fill="#fef08a"/>
+              <rect x="14" y="16" width="44" height="40" rx="8" fill="#ffffff" stroke="${ink}" stroke-width="3"/>
+              <line x1="22" y1="28" x2="50" y2="28" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
+              <line x1="22" y1="37" x2="46" y2="37" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
+              <line x1="22" y1="46" x2="38" y2="46" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+            </svg>`;
+        }
+
+        // Default: Budi (SMA student with dynamic facial expressions)
+        let eyes = `<circle cx="29" cy="37" r="2.6" fill="${ink}"/><circle cx="43" cy="37" r="2.6" fill="${ink}"/>`;
+        let mouth = `<path d="M30 47 Q36 52 42 47" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>`;
+        let brows = '';
+
+        if (mood === 'kaget') {
+          eyes = `<circle cx="29" cy="36" r="3.5" fill="#fff" stroke="${ink}" stroke-width="2"/><circle cx="29" cy="36" r="1.5" fill="${ink}"/>
+                  <circle cx="43" cy="36" r="3.5" fill="#fff" stroke="${ink}" stroke-width="2"/><circle cx="43" cy="36" r="1.5" fill="${ink}"/>`;
+          mouth = `<circle cx="36" cy="48" r="4.5" fill="#ef4444" stroke="${ink}" stroke-width="2"/>`;
+        } else if (mood === 'tegas') {
+          brows = `<line x1="24" y1="31" x2="33" y2="34" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
+                   <line x1="48" y1="31" x2="39" y2="34" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+          mouth = `<line x1="30" y1="48" x2="42" y2="48" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`;
+        } else if (mood === 'cemas') {
+          brows = `<line x1="24" y1="34" x2="32" y2="31" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>
+                   <line x1="48" y1="34" x2="40" y2="31" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>`;
+          mouth = `<path d="M29 49 Q36 44 43 49" fill="none" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/>`;
+        } else if (mood === 'senang') {
+          mouth = `<path d="M28 45 Q36 55 44 45 Z" fill="#ffffff" stroke="${ink}" stroke-width="2.5"/>`;
+        }
+
+        return `
+          <svg viewBox="0 0 72 72">
+            <rect width="72" height="72" fill="#bae6fd"/>
+            <!-- White SMA Shirt & Grey Tie -->
+            <path d="M12 72 L18 52 L54 52 L60 72 Z" fill="#ffffff" stroke="${ink}" stroke-width="3"/>
+            <polygon points="36,52 32,64 36,70 40,64" fill="#64748b" stroke="${ink}" stroke-width="2"/>
+            <!-- Face -->
+            <circle cx="36" cy="37" r="17" fill="#fde68a" stroke="${ink}" stroke-width="3"/>
+            <!-- Spiky Cartoon Hair -->
+            <path d="M18 34 C16 14, 56 14, 54 34 L48 25 L40 29 L33 23 L25 28 Z" fill="#1e1b18" stroke="${ink}" stroke-width="2"/>
+            ${brows}
+            ${eyes}
+            ${mouth}
+          </svg>`;
+      }
+    };
+
+    /* =====================================================================
+       3. CEL-SHADED 2D CARTOON SVG SCENES (9 UNIQUE ANIMATED PANELS)
+       ===================================================================== */
+    const SceneArt = {
+      ink: '#1e1b18',
+
+      backdrop(mode = 'sunset') {
+        const isCloudy = mode === 'cloudy' || mode === 'rain';
+        const skyTop = isCloudy ? '#64748b' : '#fb923c';
+        const skyBot = isCloudy ? '#cbd5e1' : '#fef08a';
+        const sunOrLightning = isCloudy
+          ? `<polygon class="anim-lightning" points="480,15 450,75 475,75 445,135 500,62 476,62" fill="#fde047" stroke="${this.ink}" stroke-width="2.5"/>`
+          : `<circle cx="655" cy="90" r="42" fill="#ffd23f" stroke="${this.ink}" stroke-width="3.5"/>
+             <circle cx="655" cy="90" r="56" fill="#ffd23f" opacity="0.25"/>`;
+
+        const rainLines = mode === 'rain' ? `
+          <g class="anim-rain" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" opacity="0.75">
+            <line x1="120" y1="40" x2="105" y2="75"/><line x1="260" y1="20" x2="245" y2="55"/>
+            <line x1="410" y1="50" x2="395" y2="85"/><line x1="590" y1="30" x2="575" y2="65"/>
+            <line x1="720" y1="45" x2="705" y2="80"/><line x1="330" y1="90" x2="315" y2="125"/>
+          </g>` : '';
+
+        return `
+          <defs>
+            <linearGradient id="cartoonSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${skyTop}"/>
+              <stop offset="100%" stop-color="${skyBot}"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="360" fill="url(#cartoonSky)"/>
+          ${sunOrLightning}
+          <!-- Puffy Cartoon Clouds -->
+          <g class="anim-cloud">
+            <path d="M90 78 C90 60, 115 55, 128 65 C140 48, 175 50, 180 68 C196 68, 202 88, 185 92 L95 92 C80 92, 80 78, 90 78 Z" fill="${isCloudy ? '#94a3b8' : '#ffffff'}" stroke="${this.ink}" stroke-width="3"/>
+          </g>
+          <g class="anim-cloud-slow">
+            <path d="M510 62 C510 46, 535 42, 548 52 C562 36, 594 38, 600 54 C615 54, 620 74, 602 78 L516 78 C502 78, 502 62, 510 62 Z" fill="${isCloudy ? '#94a3b8' : '#ffffff'}" stroke="${this.ink}" stroke-width="3"/>
+          </g>
+          <!-- Cartoon City Buildings -->
+          <g stroke="${this.ink}" stroke-width="3">
+            <rect x="20" y="128" width="75" height="90" rx="4" fill="#fca5a5"/>
+            <rect x="110" y="98" width="85" height="120" rx="4" fill="#93c5fd"/>
+            <rect x="215" y="138" width="70" height="80" rx="4" fill="#fde68a"/>
+            <rect x="495" y="108" width="90" height="110" rx="4" fill="#a7f3d0"/>
+            <rect x="605" y="132" width="80" height="86" rx="4" fill="#ddd6fe"/>
+            <rect x="700" y="116" width="85" height="102" rx="4" fill="#fdba74"/>
+          </g>
+          <!-- Cartoon Sidewalk -->
+          <rect x="0" y="212" width="800" height="82" fill="#e2e8f0" stroke="${this.ink}" stroke-width="3.5"/>
+          <!-- Bright Yellow Guiding Block -->
+          <rect x="0" y="244" width="800" height="18" fill="#ffd23f" stroke="${this.ink}" stroke-width="2.5"/>
+          <line x1="0" y1="253" x2="800" y2="253" stroke="#b45309" stroke-width="2.5" stroke-dasharray="16 10"/>
+          <!-- Striped Curb -->
+          <rect x="0" y="288" width="800" height="12" fill="#ffffff" stroke="${this.ink}" stroke-width="3"/>
+          <line x1="0" y1="294" x2="800" y2="294" stroke="${this.ink}" stroke-width="10" stroke-dasharray="32 32"/>
+          <!-- Asphalt Road -->
+          <rect x="0" y="300" width="800" height="60" fill="#475569" stroke="${this.ink}" stroke-width="3"/>
+          <line x1="0" y1="332" x2="800" y2="332" stroke="#ffffff" stroke-width="4" stroke-dasharray="38 26"/>
+          ${rainLines}
+        `;
+      },
+
+      // Expressive Cartoon Budi (White-grey SMA uniform + blue backpack with little tear)
+      budi(x = 160, y = 162, mood = 'normal', holdingPhone = false) {
+        const ink = this.ink;
+        let face = `
+          <circle cx="15" cy="15" r="2.2" fill="${ink}"/>
+          <circle cx="24" cy="15" r="2.2" fill="${ink}"/>
+          <path d="M16 21 Q20 25 24 21" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`;
+        if (mood === 'kaget') {
+          face = `
+            <circle cx="15" cy="15" r="2.8" fill="#fff" stroke="${ink}" stroke-width="1.8"/>
+            <circle cx="24" cy="15" r="2.8" fill="#fff" stroke="${ink}" stroke-width="1.8"/>
+            <circle cx="20" cy="22" r="3.5" fill="#ef4444" stroke="${ink}" stroke-width="1.8"/>`;
+        } else if (mood === 'tegas') {
+          face = `
+            <line x1="12" y1="11" x2="18" y2="13" stroke="${ink}" stroke-width="2.2"/>
+            <line x1="27" y1="11" x2="21" y2="13" stroke="${ink}" stroke-width="2.2"/>
+            <circle cx="15" cy="15" r="2" fill="${ink}"/><circle cx="24" cy="15" r="2" fill="${ink}"/>
+            <line x1="16" y1="22" x2="24" y2="22" stroke="${ink}" stroke-width="2.2"/>`;
+        }
+        const phone = holdingPhone ? `
+          <line x1="28" y1="42" x2="46" y2="30" stroke="#fde68a" stroke-width="7" stroke-linecap="round"/>
+          <line x1="28" y1="42" x2="46" y2="30" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="44" y="18" width="12" height="19" rx="3" fill="#38bdf8" stroke="${ink}" stroke-width="2.5"/>
+          <circle cx="50" cy="24" r="2.5" fill="#ef4444"/>` : '';
+
+        return `
+          <g transform="translate(${x}, ${y})">
+            <g class="anim-bounce">
+              <!-- Blue Backpack with a small tear patch at bottom-left -->
+              <rect x="-14" y="30" width="20" height="36" rx="7" fill="#2563eb" stroke="${ink}" stroke-width="3"/>
+              <path d="M-12 58 L-5 54 L-9 62 Z" fill="#fde047" stroke="${ink}" stroke-width="1.5"/>
+              <!-- Grey SMA Trousers -->
+              <rect x="2" y="68" width="13" height="34" rx="4" fill="#94a3b8" stroke="${ink}" stroke-width="3"/>
+              <rect x="17" y="68" width="13" height="34" rx="4" fill="#64748b" stroke="${ink}" stroke-width="3"/>
+              <!-- Shoes -->
+              <ellipse cx="9" cy="103" rx="9" ry="5" fill="#1e1b18"/>
+              <ellipse cx="25" cy="103" rx="9" ry="5" fill="#1e1b18"/>
+              <!-- White SMA Shirt -->
+              <rect x="0" y="29" width="32" height="42" rx="8" fill="#ffffff" stroke="${ink}" stroke-width="3"/>
+              <!-- Grey Tie -->
+              <polygon points="18,30 14,45 18,52 22,45" fill="#64748b" stroke="${ink}" stroke-width="2"/>
+              <!-- Head -->
+              <circle cx="18" cy="15" r="15" fill="#fde68a" stroke="${ink}" stroke-width="3"/>
+              <!-- Spiky Hair -->
+              <path d="M3 13 C2 -4, 34 -4, 33 13 L26 6 L19 10 L12 5 Z" fill="${ink}"/>
+              ${face}
+              ${phone}
+            </g>
+          </g>`;
+      },
+
+      get(key) {
+        const ink = this.ink;
+        switch (key) {
+          case 'title':
+          case 'gate':
+            return `
+              <svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice">
+                ${this.backdrop('sunset')}
+                <!-- School Gate -->
+                <rect x="38" y="122" width="20" height="94" fill="#94a3b8" stroke="${ink}" stroke-width="3"/>
+                <rect x="218" y="122" width="20" height="94" fill="#94a3b8" stroke="${ink}" stroke-width="3"/>
+                <rect x="30" y="108" width="216" height="28" rx="6" fill="#ffd23f" stroke="${ink}" stroke-width="3"/>
+                <text x="138" y="127" fill="${ink}" font-size="13" font-weight="900" text-anchor="middle" font-family="Trebuchet MS, sans-serif">SMA NEGERI MERDEKA</text>
+                <!-- Comic Speech Callout -->
+                <rect x="315" y="128" width="150" height="32" rx="12" fill="#ffffff" stroke="${ink}" stroke-width="3"/>
+                <text x="390" y="149" fill="${ink}" font-size="12" font-weight="900" text-anchor="middle" font-family="Trebuchet MS, sans-serif">Waktunya pulang!</text>
+                ${this.budi(275, 166, 'normal')}
+                <!-- Distant Cart Preview -->
+                <rect x="595" y="196" width="105" height="52" rx="6" fill="#fb923c" stroke="${ink}" stroke-width="3"/>
+                <polygon points="585,184 710,184 718,200 578,200" fill="#38bdf8" stroke="${ink}" stroke-width="3"/>
+              </svg>`;
+
+          case 'gerobak':
+          case 'gerobak_ok':
+            const shifted = key === 'gerobak_ok';
+            return `
+              <svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice">
+                ${this.backdrop('sunset')}
+                <!-- Blue Tarp -->
+                <polygon points="355,134 665,134 685,168 335,168" fill="#38bdf8" stroke="${ink}" stroke-width="3.5"/>
+                <line x1="360" y1="168" x2="360" y2="262" stroke="${ink}" stroke-width="4"/>
+                <line x1="655" y1="168" x2="655" y2="262" stroke="${ink}" stroke-width="4"/>
+                <!-- Cart Gorengan & Es Teh -->
+                <rect x="420" y="186" width="155" height="72" rx="8" fill="#fb923c" stroke="${ink}" stroke-width="3.5"/>
+                <rect x="432" y="196" width="70" height="32" rx="4" fill="#fef08a" stroke="${ink}" stroke-width="2.5"/>
+                <text x="497" y="246" fill="#ffffff" font-size="11" font-weight="900" text-anchor="middle" font-family="Trebuchet MS, sans-serif">ES TEH &amp; GORENGAN</text>
+                <circle cx="450" cy="264" r="14" fill="#334155" stroke="${ink}" stroke-width="3"/>
+                <circle cx="545" cy="264" r="14" fill="#334155" stroke="${ink}" stroke-width="3"/>
+                <!-- Animated Frying Steam -->
+                <g class="anim-steam" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round">
+                  <path d="M525 182 Q518 168 528 156"/>
+                  <path d="M542 182 Q548 166 538 154"/>
+                </g>
+                <!-- Red Plastic Table (shifted back if resolved) -->
+                <rect x="${shifted ? 375 : 325}" y="${shifted ? 222 : 242}" width="64" height="24" rx="5" fill="#ef4444" stroke="${ink}" stroke-width="3"/>
+                <!-- Bu Tini -->
+                <g transform="translate(595, 178)">
+                  <circle cx="15" cy="14" r="13" fill="#fed7aa" stroke="${ink}" stroke-width="3"/>
+                  <path d="M2 16 C2 -2, 28 -2, 28 16 Z" fill="#10b981" stroke="${ink}" stroke-width="2.5"/>
+                  <rect x="4" y="27" width="22" height="44" rx="7" fill="#34d399" stroke="${ink}" stroke-width="3"/>
+                </g>
+                <!-- Elementary Student (Red-White Uniform) -->
+                <g transform="translate(${shifted ? 310 : 260}, 198)" class="anim-bounce">
+                  <circle cx="12" cy="11" r="10" fill="#fde68a" stroke="${ink}" stroke-width="2.5"/>
+                  <path d="M3 10 C3 -1, 21 -1, 21 10 Z" fill="${ink}"/>
+                  <rect x="4" y="21" width="16" height="22" rx="4" fill="#ffffff" stroke="${ink}" stroke-width="2.5"/>
+                  <rect x="4" y="42" width="16" height="20" rx="3" fill="#ef4444" stroke="${ink}" stroke-width="2.5"/>
+                </g>
+                ${this.budi(150, 166, shifted ? 'normal' : 'kaget')}
+              </svg>`;
+
+          case 'aspal_bahaya':
+            return `
+              <svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice">
+                ${this.backdrop('sunset')}
+                <!-- Angkot speeding close to Budi -->
+                <g transform="translate(420, 248)">
+                  <rect x="0" y="0" width="190" height="72" rx="14" fill="#38bdf8" stroke="${ink}" stroke-width="3.5"/>
+                  <rect x="14" y="12" width="52" height="26" rx="4" fill="#e0f2fe" stroke="${ink}" stroke-width="2.5"/>
+                  <rect x="76" y="12" width="96" height="26" rx="4" fill="#e0f2fe" stroke="${ink}" stroke-width="2.5"/>
+                  <circle cx="42" cy="74" r="16" fill="#1e1b18" stroke="#94a3b8" stroke-width="3"/>
+                  <circle cx="152" cy="74" r="16" fill="#1e1b18" stroke="#94a3b8" stroke-width="3"/>
+                </g>
+                <!-- Comic Shock Text -->
+                <g class="anim-horn">
+                  <polygon points="310,205 395,195 385,235 305,238" fill="#ffd23f" stroke="${ink}" stroke-width="3"/>
+                  <text x="350" y="222" fill="#ef4444" font-size="16" font-weight="900" text-anchor="middle" font-family="Trebuchet MS, sans-serif">CIITTT!!</text>
+                </g>
+                ${this.budi(245, 206, 'kaget')}
+              </svg>`;
+
+          case 'motor':
+          case 'motor_rekam':
+            const recording = key === 'motor_rekam';
+            return `
+              <svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice">
+                ${this.backdrop('sunset')}
+                <!-- Traffic Jam Cars on Road -->
+                <rect x="65" y="294" width="135" height="38" rx="10" fill="#f87171" stroke="${ink}" stroke-width="3"/>
+                <rect x="240" y="296" width="135" height="36" rx="10" fill="#60a5fa" stroke="${ink}" stroke-width="3"/>
+                <rect x="420" y="294" width="145" height="38" rx="10" fill="#facc15" stroke="${ink}" stroke-width="3"/>
+                <!-- Pak Hendra on Motorbike on Sidewalk -->
+                <g transform="translate(${recording ? 515 : 450}, 196)">
+                  <!-- Exhaust Puff -->
+                  <circle class="anim-steam" cx="98" cy="48" r="12" fill="#cbd5e1" stroke="${ink}" stroke-width="2"/>
+                  <!-- Motor Body -->
+                  <rect x="0" y="24" width="88" height="30" rx="10" fill="#ef4444" stroke="${ink}" stroke-width="3.5"/>
+                  <circle cx="16" cy="60" r="15" fill="#1e1b18" stroke="#cbd5e1" stroke-width="3"/>
+                  <circle cx="74" cy="60" r="15" fill="#1e1b18" stroke="#cbd5e1" stroke-width="3"/>
+                  <!-- Rider Pak Hendra -->
+                  <rect x="24" y="-6" width="28" height="38" rx="8" fill="#1f2937" stroke="${ink}" stroke-width="3"/>
+                  <circle cx="36" cy="-16" r="14" fill="#fdba74" stroke="${ink}" stroke-width="3"/>
+                  <path d="M21 -18 C21 -34, 51 -34, 51 -18 Z" fill="#ef4444" stroke="${ink}" stroke-width="3"/>
+                </g>
+                <!-- Comic Shaking Onomatopoeia -->
+                ${recording
+                  ? `<rect x="330" y="138" width="110" height="34" rx="10" fill="#38bdf8" stroke="${ink}" stroke-width="3"/>
+                     <text x="385" y="160" fill="#ffffff" font-size="14" font-weight="900" text-anchor="middle" font-family="Trebuchet MS, sans-serif">CEKREK! 📹</text>`
+                  : `<g class="anim-horn">
+                       <polygon points="325,135 445,120 438,168 320,165" fill="#ffd23f" stroke="${ink}" stroke-width="3.5"/>
+                       <text x="383" y="152" fill="#ef4444" font-size="20" font-weight="900" text-anchor="middle" font-family="Trebuchet MS, sans-serif">TIN! TIN!</text>
+                     </g>`
+                }
+                ${this.budi(210, 166, recording ? 'tegas' : 'kaget', recording)}
+              </svg>`;
+
+          case 'jpo':
+            return `
+              <svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice">
+                ${this.backdrop('rain')}
+                <!-- Cartoon JPO Overpass -->
+                <rect x="0" y="72" width="800" height="24" fill="#94a3b8" stroke="${ink}" stroke-width="3.5"/>
+                <rect x="75" y="96" width="18" height="118" fill="#64748b" stroke="${ink}" stroke-width="3"/>
+                <rect x="695" y="96" width="18" height="118" fill="#64748b" stroke="${ink}" stroke-width="3"/>
+                <!-- Parked Motorbike blocking Guiding Block -->
+                <g transform="translate(425, 206)">
+                  <rect x="0" y="18" width="80" height="26" rx="8" fill="#64748b" stroke="${ink}" stroke-width="3"/>
+                  <circle cx="15" cy="48" r="13" fill="#1e1b18" stroke="#cbd5e1" stroke-width="2.5"/>
+                  <circle cx="66" cy="48" r="13" fill="#1e1b18" stroke="#cbd5e1" stroke-width="2.5"/>
+                </g>
+                <!-- Pria Tunanetra with White Cane -->
+                <g transform="translate(300, 168)" class="anim-bounce">
+                  <circle cx="15" cy="14" r="13" fill="#fed7aa" stroke="${ink}" stroke-width="3"/>
+                  <rect x="6" y="10" width="18" height="6" rx="2" fill="#1e1b18"/>
+                  <rect x="4" y="28" width="24" height="40" rx="7" fill="#a855f7" stroke="${ink}" stroke-width="3"/>
+                  <rect x="6" y="68" width="9" height="30" rx="3" fill="#334155" stroke="${ink}" stroke-width="2.5"/>
+                  <rect x="17" y="68" width="9" height="30" rx="3" fill="#334155" stroke="${ink}" stroke-width="2.5"/>
+                  <!-- White Cane hitting motorbike -->
+                  <line x1="28" y1="54" x2="122" y2="84" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+                  <line x1="28" y1="54" x2="122" y2="84" stroke="${ink}" stroke-width="1.5" stroke-linecap="round"/>
+                </g>
+                <!-- Coffee Stall & Chilling Owner -->
+                <rect x="565" y="164" width="120" height="62" rx="8" fill="#fde68a" stroke="${ink}" stroke-width="3"/>
+                <text x="625" y="184" fill="${ink}" font-size="11" font-weight="900" text-anchor="middle" font-family="Trebuchet MS, sans-serif">WARUNG KOPI</text>
+                <circle cx="615" cy="206" r="10" fill="#fed7aa" stroke="${ink}" stroke-width="2.5"/>
+                ${this.budi(155, 166, 'tegas')}
+              </svg>`;
+
+          case 'ending_good':
+            return `
+              <svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice">
+                ${this.backdrop('sunset')}
+                <!-- Clean Protective Yellow Bollards -->
+                <rect x="120" y="256" width="14" height="34" rx="5" fill="#ffd23f" stroke="${ink}" stroke-width="3"/>
+                <rect x="330" y="256" width="14" height="34" rx="5" fill="#ffd23f" stroke="${ink}" stroke-width="3"/>
+                <rect x="540" y="256" width="14" height="34" rx="5" fill="#ffd23f" stroke="${ink}" stroke-width="3"/>
+                <!-- Happy Banner -->
+                <rect x="260" y="108" width="280" height="38" rx="14" fill="#86efac" stroke="${ink}" stroke-width="3"/>
+                <text x="400" y="132" fill="${ink}" font-size="15" font-weight="900" text-anchor="middle" font-family="Trebuchet MS, sans-serif">TROTOAR AMAN &amp; NYAMAN! ✨</text>
+                ${this.budi(380, 164, 'normal')}
+              </svg>`;
+
+          case 'ending_bad':
+          default:
+            return `
+              <svg viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice">
+                ${this.backdrop('rain')}
+                <rect x="245" y="116" width="310" height="44" rx="14" fill="#fecaca" stroke="${ink}" stroke-width="3.5"/>
+                <text x="400" y="144" fill="#991b1b" font-size="16" font-weight="900" text-anchor="middle" font-family="Trebuchet MS, sans-serif">SENJA KELABU DI JALAN MERDEKA</text>
+                ${this.budi(380, 168, 'kaget')}
+              </svg>`;
+        }
+      }
+    };
+
+    /* =====================================================================
+       4. ENDINGS DATA & LOCALSTORAGE PERSISTENCE
+       ===================================================================== */
+    const ENDINGS = {
+      ending_1: {
+        id: 'ending_1',
+        code: 'ENDING 1 / 4',
+        title: 'Pulang Selamat, Tapi Bungkam',
+        isGood: false,
+        art: 'ending_bad',
+        story: 'Budi berhasil menuntun Bapak Tunanetra memutar lewat pinggir aspal dan sampai di rumah sebelum hujan deras turun. Fisiknya utuh, seragamnya bersih.\n\nNamun keesokan sorenya, saat Budi kembali melintasi Jalan Merdeka, motor yang parkir di atas guiding block justru bertambah menjadi tiga. Tidak ada yang berubah, karena tidak ada yang bersuara.',
+        reflection: 'Diam dan terus mengalah memang terasa paling aman dalam jangka pendek, tetapi di ruang publik, diam sering kali dianggap sebagai persetujuan atas pelanggaran.'
+      },
+      ending_2: {
+        id: 'ending_2',
+        code: 'ENDING 2 / 4 • TRUE ENDING',
+        title: 'Suara yang Didengar',
+        isGood: true,
+        art: 'ending_good',
+        story: 'Dengan bukti dokumentasi yang kuat dan dukungan pejalan kaki lain yang ikut bersuara, pemilik motor akhirnya memindahkan kendaraannya. Malam itu, Budi mengunggah laporan terstruktur ke kanal pengaduan resmi kota.\n\nLaporan itu viral dan mendapat respons cepat. Minggu berikutnya, petugas memasang tiang pembatas (bollard) di trotoar Jalan Merdeka dan merelokasi lapak PKL ke zona kuliner khusus yang tetap ramai pembeli.',
+        reflection: 'Keberanian yang disertai strategi, bukti, dan dukungan publik mampu mengubah keluhan pribadi menjadi perubahan nyata bagi semua orang.'
+      },
+      ending_3: {
+        id: 'ending_3',
+        code: 'ENDING 3 / 4',
+        title: 'Pahlawan yang Terluka',
+        isGood: false,
+        art: 'ending_bad',
+        story: 'Budi membentak pemilik motor sendirian dengan emosi yang sudah menumpuk sejak dari gerbang sekolah. Cekcok panas tak terhindarkan—dorong-dorongan sempat terjadi sebelum warga melerai. Pemilik motor akhirnya pergi dengan geram.\n\nBudi pulang dengan siku memar dan seragam kusut. Ia memang membela yang benar, tetapi sendirian menghadapi emosi di jalanan membawa risiko tinggi.',
+        reflection: 'Keberanian adalah modal berharga, namun tanpa strategi dan kendali emosi, niat baik bisa berujung pada bahaya bagi diri sendiri.'
+      },
+      ending_4: {
+        id: 'ending_4',
+        code: 'ENDING 4 / 4',
+        title: 'Jembatan Empati',
+        isGood: true,
+        art: 'ending_good',
+        story: 'Budi menuntun Bapak Tunanetra melewati rintangan dengan tenang, lalu mengajak pemilik warung, pemilik motor, dan warga sekitar berbicara dari hati ke hati. Ia memperlihatkan betapa pentingnya jalur kuning itu bagi penyandang disabilitas dan anak sekolah.\n\nDiskusi sore itu melahirkan kesepakatan warga: pedagang dan pengunjung warung sepakat menyisakan ruang aman minimal satu meter penuh di atas guiding block. Jalan Merdeka terasa jauh lebih manusiawi.',
+        reflection: 'Masalah ruang publik tidak selalu selesai dengan amarah. Empati dan dialog yang tulus bisa menjembatani kebutuhan ekonomi warga dengan hak pejalan kaki.'
+      },
+      gameover: {
+        id: 'gameover',
+        code: 'GAME OVER',
+        title: 'Perjalanan Terhenti!',
+        isGood: false,
+        art: 'ending_bad',
+        story: 'Keselamatan atau waktu/stamina Budi mencapai batas kritis di tengah kekacauan Jalan Merdeka. Warga segera membantu Budi menepi dan menghubungi orang tuanya.\n\nPerjalanan pulang sejauh 2 kilometer yang seharusnya sederhana, berakhir lebih awal sebelum sampai di rumah.',
+        reflection: 'Keselamatan pejalan kaki bukan hal sepele. Saat ruang aman dirampas, risiko cedera nyata mengintai setiap langkah.'
+      }
+    };
+
+    const STORAGE_KEY = 'jalur_yang_dirampas_endings_v1';
+
+    function getUnlockedEndings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveUnlockedEnding(endingId) {
+      if (endingId === 'gameover') return;
+      const list = getUnlockedEndings();
+      if (!list.includes(endingId)) {
+        list.push(endingId);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+    }
+
+    /* =====================================================================
+       5. GAME STATE & STORY NODES
+       ===================================================================== */
+    const GameState = {
+      safety: 75,
+      courage: 40,
+      empathy: 50,
+      stamina: 80,
+      buTiniAlly: false,
+      hasVideoEvidence: false,
+      currentSceneId: 'prolog_1',
+      typingTimer: null,
+      isTyping: false,
+      fullText: ''
+    };
+
+    const STAT_LABELS = {
+      safety: 'Keselamatan',
+      courage: 'Keberanian',
+      empathy: 'Empati',
+      stamina: 'Waktu'
+    };
+
+    const SCENES = {
+      prolog_1: {
+        act: 'PROLOG • GERBANG SMA',
+        distance: '2.0 km',
+        art: 'gate',
+        speaker: 'Narator',
+        speakerClass: 'narator',
+        mood: 'normal',
+        text: 'Bel pulang sekolah baru saja berbunyi! Langit sore berwarna jingga keemasan di atas Jalan Merdeka.\n\nBudi, siswa kelas 11, merapikan tas punggung birunya yang sedikit robek di ujung. Rumahnya hanya berjarak 2 kilometer—cukup dekat untuk jalan kaki. Namun baru melangkah keluar gerbang, trotoar sudah dipenuhi deretan terpal, gerobak, dan suara klakson yang tidak sabaran.',
+        choices: [
+          {
+            title: 'Amati sekitar dengan tenang',
+            desc: 'Tarik napas, perhatikan kondisi trotoar dan pejalan kaki lain sebelum melangkah.',
+            effects: { empathy: 5, courage: 5 },
+            next: 'babak1_intro'
+          },
+          {
+            title: 'Jalan cepat mengejar waktu',
+            desc: 'Langsung melangkah gesit agar segera sampai rumah sebelum langit gelap.',
+            effects: { stamina: 5, safety: -5 },
+            next: 'babak1_intro'
+          }
+        ]
+      },
+
+      babak1_intro: {
+        act: 'BABAK 1 • TEMBOK GEROBAK',
+        distance: '1.5 km',
+        art: 'gerobak',
+        speaker: 'Narator',
+        speakerClass: 'narator',
+        mood: 'normal',
+        text: 'Lima ratus meter dari sekolah, laju Budi terhenti! Lapak es teh dan gorengan milik Bu Tini berdiri tepat menutupi seluruh jalur kuning tunanetra (guiding block). Asap minyak panas mengepul tinggi.\n\nDi depan Budi, seorang siswa SD berseragam merah putih kebingungan mencari celah. Saat mencoba memutar lewat pinggir trotoar, sepatunya hampir terpeleset ke aspal jalan raya!',
+        choices: [
+          {
+            title: 'Tegur Bu Tini dengan tegas',
+            desc: 'Minta Bu Tini segera menggeser meja plastiknya karena membahayakan pejalan kaki.',
+            effects: { courage: 15, empathy: -10, stamina: -5 },
+            next: 'babak1_res_a'
+          },
+          {
+            title: 'Bantu anak SD, lalu ajak Bu Tini kompromi',
+            desc: 'Tuntun siswa SD itu lewat dengan aman, lalu bicara baik-baik memberi saran posisi meja.',
+            effects: { empathy: 20, stamina: -10 },
+            setFlags: { buTiniAlly: true },
+            next: 'babak1_res_b'
+          },
+          {
+            title: 'Turun ke aspal jalan raya untuk memutar',
+            desc: 'Tidak mau ribut. Pilih turun ke bahu jalan raya melewati gerobak dari luar.',
+            effects: { stamina: 5, safety: -25 },
+            next: 'babak1_res_c'
+          }
+        ]
+      },
+
+      babak1_res_a: {
+        act: 'BABAK 1 • KONSEKUENSI',
+        distance: '1.3 km',
+        art: 'gerobak_ok',
+        speaker: 'Bu Tini',
+        speakerClass: 'butini',
+        mood: 'khawatir',
+        text: '"Iya, iya, Mas! Sabar dong, saya kan juga cari makan buat sekolah anak!" sahut Bu Tini dengan nada tersinggung sambil menarik meja plastiknya sedikit ke belakang.\n\nSiswa SD itu akhirnya bisa lewat. Budi melanjutkan perjalanan dengan dada sedikit berdebar—masalah terurai sebentar, tapi tatapan sinis beberapa pembeli mengikutinya.',
+        choices: [
+          {
+            title: 'Lanjutkan perjalanan ke area pertokoan',
+            desc: 'Jarak ke rumah tersisa 0.9 km. Kemacetan di depan mulai terlihat parah.',
+            next: 'babak2_intro'
+          }
+        ]
+      },
+
+      babak1_res_b: {
+        act: 'BABAK 1 • KONSEKUENSI',
+        distance: '1.3 km',
+        art: 'gerobak_ok',
+        speaker: 'Bu Tini',
+        speakerClass: 'butini',
+        mood: 'normal',
+        text: 'Budi sigap memegang bahu anak SD itu hingga melewati gerobak dengan aman, lalu tersenyum pada Bu Tini. "Bu, kalau mejanya digeser merapat ke tembok sedikit, anak sekolah bisa lewat tanpa turun ke aspal."\n\nBu Tini terdiam sejenak, lalu mengangguk ramah. "Maaf ya, Dek. Ibu nggak sadar tadi sampai nutupin jalan banget. Makasih sudah diingatkan baik-baik!"',
+        choices: [
+          {
+            title: 'Lanjutkan perjalanan ke area pertokoan',
+            desc: 'Hati terasa lebih lega. Budi kembali menyusuri Jalan Merdeka.',
+            next: 'babak2_intro'
+          }
+        ]
+      },
+
+      babak1_res_c: {
+        act: 'BABAK 1 • KONSEKUENSI',
+        distance: '1.3 km',
+        art: 'aspal_bahaya',
+        speaker: 'Budi',
+        speakerClass: 'budi',
+        mood: 'kaget',
+        text: 'CIITTT!! Baru dua langkah Budi turun ke aspal, sebuah angkot menyalip dari kiri dengan jarak kurang dari sejengkal dari tas punggungnya!\n\n"Woi! Kalau jalan lihat-lihat, Dek!" teriak sopir angkot. Jantung Budi berdegup kencang. Ia buru-buru naik kembali ke trotoar dengan napas memburu.',
+        choices: [
+          {
+            title: 'Tarik napas dan lanjut berjalan',
+            desc: 'Hampir saja celaka! Budi melangkah lebih waspada menuju area pertokoan.',
+            next: 'babak2_intro'
+          }
+        ]
+      },
+
+      babak2_intro: {
+        act: 'BABAK 2 • KLAKSON DI PUNGGUNG',
+        distance: '0.9 km',
+        art: 'motor',
+        sfx: 'horn',
+        shake: true,
+        speaker: 'Pak Hendra',
+        speakerClass: 'hendra',
+        mood: 'marah',
+        text: 'TIN! TIN! Suara klakson nyaring memekakkan telinga tepat di belakang punggung Budi!\n\nDi area pertokoan yang macet total, tiga pemotor nekat naik ke atas trotoar. Pemotor paling depan—Pak Hendra berjaket hitam dan helm half-face—menggeber gas sambil melotot. "Minggir, Dek! Jalanan macet, jangan lelet!" bentaknya!',
+        choices: [
+          {
+            title: 'Bertahan di tengah trotoar',
+            desc: 'Berdiri tegak menolak minggir sambil menunjuk rambu larangan motor di tiang.',
+            effects: { courage: 25, safety: -30 },
+            next: 'babak2_res_a'
+          },
+          {
+            title: 'Geser aman sambil rekam pelat nomor',
+            desc: 'Ambil langkah aman ke samping, lalu rekam video pelanggaran sebagai bukti digital.',
+            effects: { courage: 15, safety: 5 },
+            setFlags: { hasVideoEvidence: true },
+            sfx: 'camera',
+            next: 'babak2_res_b'
+          },
+          {
+            title: 'Mengalah dan menepi rapat ke dinding toko',
+            desc: 'Hindari keributan. Biarkan ketiga pemotor itu melintas lebih dulu.',
+            effects: { safety: 10, courage: -15 },
+            next: 'babak2_res_c'
+          }
+        ]
+      },
+
+      babak2_res_a: {
+        act: 'BABAK 2 • KONSEKUENSI',
+        distance: '0.6 km',
+        art: 'motor',
+        speaker: 'Budi',
+        speakerClass: 'budi',
+        mood: 'tegas',
+        text: '"Ini trotoar buat pejalan kaki, Pak! Bukan jalan motor!" seru Budi lantang.\n\nPak Hendra memajukan ban depannya hingga nyaris menyentuh sepatu Budi! Untungnya penjaga toko keluar melerai dan ikut meneriaki para pemotor itu. Mereka akhirnya turun ke aspal sambil mengumpat, namun betis Budi sempat terserempet standar motor.',
+        choices: [
+          {
+            title: 'Lanjut menuju jembatan penyeberangan (JPO)',
+            desc: 'Langit mulai mendung. Jarak ke rumah tinggal 300 meter lagi.',
+            next: 'babak3_intro'
+          }
+        ]
+      },
+
+      babak2_res_b: {
+        act: 'BABAK 2 • KONSEKUENSI',
+        distance: '0.6 km',
+        art: 'motor_rekam',
+        speaker: 'Budi',
+        speakerClass: 'budi',
+        mood: 'senang',
+        text: 'CEKREK! Budi melangkah aman ke dekat pilar toko, lalu mengangkat ponselnya dengan tenang. Kamera merekam jelas tiga motor yang melaju di atas trotoar beserta pelat nomornya.\n\nMelihat kamera menyala, Pak Hendra langsung memalingkan wajah dan buru-buru menurunkan motornya ke aspal. "Rekaman ini bisa jadi bukti kuat!" gumam Budi.',
+        choices: [
+          {
+            title: 'Lanjut menuju jembatan penyeberangan (JPO)',
+            desc: 'Budi melangkah dengan rasa percaya diri baru menuju persimpangan akhir.',
+            next: 'babak3_intro'
+          }
+        ]
+      },
+
+      babak2_res_c: {
+        act: 'BABAK 2 • KONSEKUENSI',
+        distance: '0.6 km',
+        art: 'motor',
+        speaker: 'Budi',
+        speakerClass: 'budi',
+        mood: 'cemas',
+        text: 'Budi merapatkan punggungnya ke dinding toko yang berdebu. Ketiga pemotor itu melesat lewat begitu saja tanpa sepatah kata maaf, menyisakan kepulan asap knalpot tepat di depan wajahnya.\n\nBudi selamat, tetapi ada rasa getir yang tertinggal di dadanya.',
+        choices: [
+          {
+            title: 'Lanjut menuju jembatan penyeberangan (JPO)',
+            desc: 'Tinggal satu persimpangan lagi sebelum sampai di gang rumah.',
+            next: 'babak3_intro'
+          }
+        ]
+      },
+
+      babak3_intro: {
+        act: 'BABAK 3 • PERSIMPANGAN AKHIR',
+        distance: '0.3 km',
+        art: 'jpo',
+        speaker: 'Bapak Tunanetra',
+        speakerClass: 'tunanetra',
+        mood: 'normal',
+        text: 'Langit senja berubah mendung dan rintik hujan mulai turun di bawah JPO! Tepat di depan Budi, seorang pria tunanetra berhenti kebingungan. Tongkat putihnya berkali-kali membentur roda sepeda motor yang diparkir melintang di atas guiding block.\n\n"Permisi... ini jalan buntu ya?" tanyanya pelan. Sementara itu, pemilik motor terlihat santai menyeruput kopi di warung sebelah.',
+        dynamicChoices: (state) => {
+          const list = [];
+
+          if (state.hasVideoEvidence || state.courage >= 60) {
+            list.push({
+              title: 'Ajak warga bersuara & laporkan bukti digital!',
+              tag: state.hasVideoEvidence ? '📹 Bukti Video' : '⚡ Keberanian Tinggi',
+              special: true,
+              desc: 'Tuntun Bapak itu, ajak pejalan kaki lain ikut menegur pemilik motor dengan tenang, dan kirim laporan resmi ke kota.',
+              ending: 'ending_2'
+            });
+          }
+
+          if (state.empathy >= 65 || state.buTiniAlly) {
+            list.push({
+              title: 'Tuntun Bapak itu & ajak warga berdialog hangat',
+              tag: state.buTiniAlly ? '🤝 Relasi Warga' : '💛 Empati Tinggi',
+              special: true,
+              desc: 'Antar Bapak Tunanetra melewati rintangan, lalu ajak pemilik warung dan pemilik motor menyepakati jalur aman 1 meter.',
+              ending: 'ending_4'
+            });
+          }
+
+          list.push({
+            title: 'Bentak pemilik motor sendirian sekarang juga!',
+            desc: 'Emosi sudah di ujung tanduk. Paksa pemilik motor itu memindahkan kendaraannya saat itu juga. (Risiko tinggi)',
+            effects: { safety: -35, courage: 15 },
+            ending: 'ending_3'
+          });
+
+          list.push({
+            title: 'Diam-diam tuntun Bapak itu memutar lewat aspal',
+            desc: 'Hindari konflik dengan pemilik motor. Bantu Bapak itu melewati pinggir jalan raya lalu langsung pulang.',
+            effects: { safety: -10 },
+            ending: 'ending_1'
+          });
+
+          return list;
+        }
+      }
+    };
+
+    /* =====================================================================
+       6. UI CONTROLLER & GAME ENGINE
+       ===================================================================== */
+    const UI = {
+      screens: {
+        title: document.getElementById('screen-title'),
+        game: document.getElementById('screen-game'),
+        ending: document.getElementById('screen-ending')
+      },
+
+      showScreen(name) {
+        Object.values(this.screens).forEach(s => s.classList.remove('active'));
+        this.screens[name].classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      renderTitleGallery() {
+        const unlocked = getUnlockedEndings();
+        const container = document.getElementById('ending-gallery');
+        const progress = document.getElementById('gallery-progress');
+        const mainEndings = ['ending_1', 'ending_2', 'ending_3', 'ending_4'];
+
+        progress.textContent = `${unlocked.length}/4 Terbuka`;
+        container.innerHTML = mainEndings.map((id, idx) => {
+          const data = ENDINGS[id];
+          const isOpen = unlocked.includes(id);
+          return `
+            <div class="ending-badge-card ${isOpen ? 'unlocked' : ''}">
+              <span class="badge-status">${isOpen ? '⭐ Terbuka' : `🔒 Ending ${idx + 1}`}</span>
+              <span class="badge-title">${isOpen ? data.title : '???'}</span>
+            </div>
+          `;
+        }).join('');
+      },
+
+      clamp(val) {
+        return Math.max(0, Math.min(100, val));
+      },
+
+      updateHUD(deltas = {}) {
+        const keys = ['safety', 'courage', 'empathy', 'stamina'];
+        keys.forEach(k => {
+          const val = GameState[k];
+          document.getElementById(`val-${k}`).textContent = val;
+          document.getElementById(`bar-${k}`).style.width = `${val}%`;
+
+          if (deltas[k] && deltas[k] !== 0) {
+            const box = document.getElementById(`stat-box-${k}`);
+            const el = document.createElement('div');
+            el.className = `stat-delta ${deltas[k] > 0 ? 'pos' : 'neg'}`;
+            const sign = deltas[k] > 0 ? '+' : '';
+            el.textContent = `${sign}${deltas[k]} ${STAT_LABELS[k]}!`;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 1550);
+          }
+        });
+
+        const flagsEl = document.getElementById('stage-flags');
+        const chips = [];
+        if (GameState.hasVideoEvidence) chips.push('<span class="flag-chip">📹 Bukti Video</span>');
+        if (GameState.buTiniAlly) chips.push('<span class="flag-chip">🤝 Relasi Bu Tini</span>');
+        flagsEl.innerHTML = chips.join('');
+      },
+
+      typeText(text, onComplete) {
+        clearInterval(GameState.typingTimer);
+        const target = document.getElementById('dialogue-text');
+        const hint = document.getElementById('skip-hint');
+        GameState.fullText = text;
+        GameState.isTyping = true;
+        target.textContent = '';
+        hint.style.opacity = '1';
+
+        let i = 0;
+        GameState.typingTimer = setInterval(() => {
+          target.textContent += text.charAt(i);
+          i++;
+          if (i >= text.length) {
+            this.finishTyping(onComplete);
+          }
+        }, 16);
+
+        this._pendingOnComplete = onComplete;
+      },
+
+      finishTyping(onComplete) {
+        clearInterval(GameState.typingTimer);
+        if (!GameState.isTyping) return;
+        GameState.isTyping = false;
+        document.getElementById('dialogue-text').textContent = GameState.fullText;
+        document.getElementById('skip-hint').style.opacity = '0';
+        const cb = onComplete || this._pendingOnComplete;
+        this._pendingOnComplete = null;
+        if (cb) cb();
+      },
+
+      renderScene(sceneId) {
+        const scene = SCENES[sceneId];
+        if (!scene) return;
+        GameState.currentSceneId = sceneId;
+
+        document.getElementById('hud-act').textContent = scene.act;
+        document.getElementById('hud-distance').textContent = scene.distance;
+        document.getElementById('scene-svg-container').innerHTML = SceneArt.get(scene.art);
+        document.getElementById('portrait-container').innerHTML = PortraitArt.get(scene.speakerClass, scene.mood);
+
+        const badge = document.getElementById('speaker-badge');
+        badge.textContent = scene.speaker;
+        badge.className = `speaker-badge ${scene.speakerClass || 'narator'}`;
+
+        if (scene.sfx === 'horn') SoundEngine.playHorn();
+        const stageCard = document.getElementById('stage-card');
+        stageCard.classList.remove('shake-screen');
+        if (scene.shake) {
+          void stageCard.offsetWidth;
+          stageCard.classList.add('shake-screen');
+        }
+
+        const choicesEl = document.getElementById('choices-container');
+        choicesEl.innerHTML = '';
+
+        this.typeText(scene.text, () => {
+          const choices = scene.dynamicChoices ? scene.dynamicChoices(GameState) : scene.choices;
+          this.renderChoices(choices);
+        });
+      },
+
+      renderChoices(choices) {
+        const container = document.getElementById('choices-container');
+        container.innerHTML = '';
+
+        choices.forEach(choice => {
+          const btn = document.createElement('button');
+          btn.className = `choice-btn ${choice.special ? 'special' : ''}`;
+          btn.innerHTML = `
+            <div class="choice-top">
+              <span class="choice-title">${choice.title}</span>
+              ${choice.tag ? `<span class="choice-tag">${choice.tag}</span>` : ''}
+            </div>
+            <span class="choice-desc">${choice.desc}</span>
+          `;
+          btn.addEventListener('click', () => handleChoice(choice));
+          container.appendChild(btn);
+        });
+      },
+
+      renderEnding(endingId) {
+        const data = ENDINGS[endingId] || ENDINGS.ending_1;
+        saveUnlockedEnding(endingId);
+        SoundEngine.playEnding(data.isGood);
+
+        document.getElementById('ending-svg-container').innerHTML = SceneArt.get(data.art);
+        const tagEl = document.getElementById('ending-tag');
+        tagEl.textContent = data.code;
+        tagEl.className = `ending-tag ${endingId === 'gameover' ? 'gameover' : ''}`;
+
+        document.getElementById('ending-title').textContent = data.title;
+        document.getElementById('ending-story').textContent = data.story;
+        document.getElementById('ending-reflection').textContent = data.reflection;
+
+        document.getElementById('ending-stats-summary').innerHTML = `
+          <div class="summary-pill"><span>🛡️ Keselamatan</span><strong>${GameState.safety}/100</strong></div>
+          <div class="summary-pill"><span>⚡ Keberanian</span><strong>${GameState.courage}/100</strong></div>
+          <div class="summary-pill"><span>💛 Empati</span><strong>${GameState.empathy}/100</strong></div>
+          <div class="summary-pill"><span>⏱️ Waktu/Stamina</span><strong>${GameState.stamina}/100</strong></div>
+        `;
+
+        const unlocked = getUnlockedEndings();
+        document.getElementById('ending-progress-text').textContent = `${unlocked.length}/4 Ending Terbuka`;
+
+        this.renderTitleGallery();
+        this.showScreen('ending');
+      }
+    };
+
+    /* =====================================================================
+       7. GAME FLOW HANDLERS
+       ===================================================================== */
+    function startGame() {
+      SoundEngine.playPop();
+      GameState.safety = 75;
+      GameState.courage = 40;
+      GameState.empathy = 50;
+      GameState.stamina = 80;
+      GameState.buTiniAlly = false;
+      GameState.hasVideoEvidence = false;
+
+      UI.updateHUD();
+      UI.showScreen('game');
+      UI.renderScene('prolog_1');
+    }
+
+    function handleChoice(choice) {
+      if (choice.sfx === 'camera') {
+        SoundEngine.playCamera();
+      } else {
+        SoundEngine.playPop();
+      }
+
+      const deltas = {};
+      if (choice.effects) {
+        let netChange = 0;
+        Object.keys(choice.effects).forEach(stat => {
+          const delta = choice.effects[stat];
+          GameState[stat] = UI.clamp(GameState[stat] + delta);
+          deltas[stat] = delta;
+          netChange += delta;
+        });
+        SoundEngine.playStat(netChange >= 0);
+      }
+
+      if (choice.setFlags) {
+        Object.assign(GameState, choice.setFlags);
+      }
+
+      UI.updateHUD(deltas);
+
+      // Game Over if Safety OR Stamina hits 0
+      if (GameState.safety <= 0 || GameState.stamina <= 0) {
+        setTimeout(() => UI.renderEnding('gameover'), 450);
+        return;
+      }
+
+      if (choice.ending) {
+        setTimeout(() => UI.renderEnding(choice.ending), 250);
+      } else if (choice.next) {
+        UI.renderScene(choice.next);
+      }
+    }
+
+    /* =====================================================================
+       8. INITIALIZATION
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('title-svg-container').innerHTML = SceneArt.get('title');
+      UI.renderTitleGallery();
+      SoundEngine.updateButtons();
+
+      document.getElementById('btn-start').addEventListener('click', startGame);
+      document.getElementById('btn-replay').addEventListener('click', startGame);
+      document.getElementById('btn-back-title').addEventListener('click', () => {
+        SoundEngine.playPop();
+        UI.renderTitleGallery();
+        UI.showScreen('title');
+      });
+
+      document.getElementById('btn-sound-title').addEventListener('click', () => SoundEngine.toggle());
+      document.getElementById('btn-sound-hud').addEventListener('click', () => SoundEngine.toggle());
+
+      document.getElementById('dialogue-box').addEventListener('click', () => {
+        if (GameState.isTyping) UI.finishTyping();
+      });
+    });
+  </script>
+</body>
+</html>
